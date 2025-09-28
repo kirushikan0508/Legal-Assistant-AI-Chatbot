@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Legal Assistant AI Chatbot</title>
+  <!-- Correct way to load CSS in Flask -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="chat-container">
+    <div class="header">
+      Legal Assistant AI
+      <div class="templates">Templates</div>
+    </div>
+    <div class="disclaimer">
+      Legal Disclaimer: This AI provides general legal information only. 
+      For specific legal advice, consult a qualified Sri Lankan attorney.
+    </div>
+    <div class="chat-box" id="chat-box">
+      <p class="bot-msg">
+        Welcome to the AI-Powered Legal Assistance Chatbot for Sri Lanka!
+        <div class="timestamp">9:34 AM</div>
+      </p>
+    </div>
+    <div class="input-container">
+      <input type="text" id="user-input" placeholder="Ask your legal question...">
+      <button onclick="sendMessage()">&#9658;</button>
+    </div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById('chat-box');
+    const userInput = document.getElementById('user-input');
+
+    function sendMessage() {
+      const message = userInput.value.trim();
+      if (!message) return;
+
+      // Show user message
+      const userMsg = document.createElement('p');
+      userMsg.classList.add('user-msg');
+      userMsg.innerHTML = `${message}<div class="timestamp">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>`;
+      chatBox.appendChild(userMsg);
+
+      userInput.value = '';
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // Send message to Flask backend
+      fetch("/get", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ msg: message })
+      })
+      .then(response => response.text())
+      .then(botReply => {
+        const botMsg = document.createElement('p');
+        botMsg.classList.add('bot-msg');
+        botMsg.innerHTML = `${botReply}<div class="timestamp">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>`;
+        chatBox.appendChild(botMsg);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      })
+      .catch(error => {
+        const errorMsg = document.createElement('p');
+        errorMsg.classList.add('bot-msg');
+        errorMsg.innerHTML = `⚠️ Error: ${error.message}<div class="timestamp">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>`;
+        chatBox.appendChild(errorMsg);
+      });
+    }
+
+    userInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') sendMessage();
+    });
+  </script>
+</body>
+</html>
